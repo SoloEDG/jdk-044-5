@@ -21,9 +21,12 @@ import {
   challengeResult,
 } from "../features/targets";
 import { ReviewPanel, roomAt } from "../features/review";
+import { ChladniPanel } from "../features/chladni";
 const initial = createGameDocument();
+type View = "search" | "chladni";
 export function App() {
   const [doc, setDoc] = useState(() => loadDocument(initial));
+  const [view, setView] = useState<View>("search");
   const [room, setRoom] = useState<Room>(doc.rooms[0]);
   const [session, setSession] = useState<SearchSession | null>(null);
   const [audioOn, setAudioOn] = useState(false);
@@ -181,6 +184,20 @@ export function App() {
           <span>ROOMTONE / AUDIO SEARCH LAB</span>
         </div>
         <div className="top-spacer" />
+        <nav className="view-switch" aria-label="关卡切换">
+          <button
+            className={view === "search" ? "active" : ""}
+            onClick={() => setView("search")}
+          >
+            寻物 01
+          </button>
+          <button
+            className={view === "chladni" ? "active" : ""}
+            onClick={() => setView("chladni")}
+          >
+            声振雕像 02
+          </button>
+        </nav>
         <div className="session-status">
           <i className={playing ? "pulse" : ""} />
           {playing ? "寻物进行中" : "准备聆听"}
@@ -196,6 +213,30 @@ export function App() {
         </button>
       </header>
       <main>
+        {view === "chladni" ? (
+          <section className="chladni-stage">
+            <div className="page-intro chladni-intro">
+              <div>
+                <div className="eyebrow">声振雕像 · 场景 02</div>
+                <h1>
+                  把找到的发声物放上细沙板，<em>振出</em>闭合轮廓。
+                </h1>
+                <p>
+                  同频声源相干叠加，反相抹掉交点、同相焊合断口。板上最多三件物品，锁缝处不能积沙。
+                </p>
+              </div>
+              <div className="challenge-card">
+                <small>本关目标</small>
+                <b>花生形闭合沙纹</b>
+                <span>
+                  2 件主声源 <i /> 3 条锁缝 <i /> 精度 797–808Hz
+                </span>
+              </div>
+            </div>
+            <ChladniPanel />
+          </section>
+        ) : (
+          <>
         <section className="page-intro">
           <div>
             <div className="eyebrow">听觉寻物 · 场景 01</div>
@@ -321,6 +362,8 @@ export function App() {
             </section>
           </aside>
         </section>
+          </>
+        )}
       </main>
       <footer>
         <span>ROOMTONE / AUDIO SEARCH LAB</span>
